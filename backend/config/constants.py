@@ -38,6 +38,26 @@ MODEL_FEATURE_NAMES = [
     "physical_activity_1",
 ]
 
+MODEL_FEATURE_NUMERIC_COLS = [
+    "age",
+    "height",
+    "weight",
+    "systolic",
+    "diastolic",
+    "bmi",
+]
+
+MODEL_FEATURE_BOOLEAN_COLS = [
+    "gender_2",
+    "cholesterol_2",
+    "cholesterol_3",
+    "glucose_2",
+    "glucose_3",
+    "smoke_1",
+    "alcohol_1",
+    "physical_activity_1",
+]
+
 # Feature meanings (for explainability)
 OHE_FEATURE_MEANINGS = {
     "gender_2": "Giới tính nam (1 = nam, 0 = nữ)",
