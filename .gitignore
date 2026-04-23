@@ -2,4 +2,3 @@ data/*
 __pycache__/
 backend/utils/formatters.py
 backend/utils/kocogi.py
-backend/utils/validators.py

@@ -6,6 +6,8 @@ from backend.utils import get_logger
 from backend.config import MODEL_FEATURE_NAMES
 from backend.models import ModelTrainer, Evaluator
 from pathlib import Path
+import joblib
+from backend.utils import normalize_user_input
 
 logger = get_logger(__name__)
 
@@ -83,5 +85,63 @@ def train_model():
     logger.info("\n✅ Training completed!")
     return trainer, df, X_train, X_test
 
+def predict_entry(model = "xgboost", user_input = None):
+    """Predict on single entry."""
+
+    # Load model
+    logger.info("\n\n1. Loading model...")
+    save_dir = Path(__file__).parent / "backend" / "models" / "checkpoints" / f"{model}.pkl"
+    if not save_dir.exists():
+        logger.error(f"Model not found: {save_dir}")
+        return
+    model = joblib.load(save_dir)
+    logger.info(f"Loaded model: {save_dir}")
+
+    # User input
+    if user_input is None:
+        # user_input = {
+        #     "age": 52,
+        #     "gender": "male",
+        #     "height": 175,
+        #     "weight": 78,
+        #     "systolic": 132,
+        #     "diastolic": 84,
+        #     "cholesterol": 2,
+        #     "glucose": 1,
+        #     "smoke": 0,
+        #     "alcohol": 0,
+        #     "physical_activity": 1,
+        # }
+        user_input = {
+            "age": 48,
+            "gender": "1",
+            "height": 158,
+            "weight": 71,
+            "systolic": 110,
+            "diastolic": 70,
+            "cholesterol": 1,
+            "glucose": 1,
+            "smoke": 0,
+            "alcohol": 0,
+            "physical_activity": 1,
+        }
+
+    logger.info("\n\n2. Normalizing input...")
+    normalized_input = normalize_user_input(user_input)
+    logger.info("Normalized input")
+    logger.info(f"\n{normalized_input}")
+
+    # Prepare input for model
+    logger.info("Prepared model input")
+    model_input = prepare_model_input(normalized_input)
+    logger.info(f"\n{model_input}")
+
+    # Make prediction
+    logger.info("\n\n3. Making prediction...")
+    prediction = model.predict(model_input)
+    prediction_proba = model.predict_proba(model_input)
+    print(f"Prediction: {prediction}")
+    print(f"Prediction Probabilities: {prediction_proba}")
+
 if __name__ == "__main__":
-    train_model()
+    predict_entry()
