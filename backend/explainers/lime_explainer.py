@@ -3,7 +3,8 @@
 import pandas as pd
 import numpy as np
 from lime.lime_tabular import LimeTabularExplainer
-from typing import List, Tuple, Dict, Any
+from pathlib import Path
+from typing import List, Tuple, Dict, Any, Optional
 from backend.config import LIME_NUM_FEATURES, CLASS_NAMES
 from backend.utils import get_logger
 
@@ -113,3 +114,34 @@ class LIMEExplainer:
             Text string
         """
         return str(lime_exp_object.as_list())
+
+    def plot_html(
+        self,
+        X_row: pd.DataFrame,
+        predict_fn,
+        num_features: Optional[int] = None,
+        save_path: Optional[str] = None,
+    ):
+        """
+        Create LIME explanation HTML for a single prediction.
+
+        Args:
+            X_row: Single row DataFrame
+            predict_fn: Prediction function (predict_proba)
+            num_features: Number of top features to explain
+            save_path: Optional output HTML path
+
+        Returns:
+            HTML string if save_path is None, otherwise saved file path as string
+        """
+        result = self.explain(X_row, predict_fn, num_features=num_features)
+        html = result["explanation_object"].as_html()
+
+        if save_path:
+            out_path = Path(save_path)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(html, encoding="utf-8")
+            logger.info(f"Saved LIME HTML explanation to {out_path}")
+            return str(out_path)
+
+        return html

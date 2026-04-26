@@ -2,6 +2,16 @@
 
 DATA_SEPARATOR = ";"
 
+ICE_FEATURES = [
+    "age",
+    "bmi",
+    "cholesterol",
+    "glucose",
+    "smoke",
+    "alcohol",
+    "physical_activity"
+]
+
 # Feature columns
 RAW_NUMERIC_COLS = [
     "age",

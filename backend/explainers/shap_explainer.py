@@ -3,7 +3,9 @@
 import pandas as pd
 import numpy as np
 import shap
-from typing import Dict, Any
+from pathlib import Path
+from typing import Dict, Any, Optional
+import matplotlib.pyplot as plt
 from sklearn.pipeline import Pipeline
 from backend.utils import get_logger
 
@@ -174,7 +176,7 @@ class SHAPExplainer:
         Returns:
             pd.Series of feature importance
         """
-        shap_values = self.explain(X)
+        # shap_values = self.explain(X)
         shap_pos = self.get_summary_data(X, class_index=1)
         
         if method == 'mean_abs':
@@ -185,3 +187,67 @@ class SHAPExplainer:
             raise ValueError(f"Unknown method: {method}")
         
         return pd.Series(importance, index=X.columns).sort_values(ascending=False)
+
+    def plot_force(
+        self,
+        X_row: pd.DataFrame,
+        save_path: Optional[str] = None,
+    ):
+        """
+        Create SHAP force plot for a single prediction.
+
+        Args:
+            X_row: Single row DataFrame
+            save_path: Optional output HTML path
+
+        Returns:
+            SHAP force plot object if save_path is None, otherwise saved file path
+        """
+        result = self.explain_single(X_row)
+        base_value = result["base_value"]
+        shap_values = result["shap_values"]
+        features = X_row.iloc[0]
+
+        force_obj = shap.force_plot(base_value, shap_values, features, matplotlib=False)
+
+        if save_path:
+            out_path = Path(save_path)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            shap.save_html(str(out_path), force_obj)
+            logger.info(f"Saved SHAP force plot to {out_path}")
+            return str(out_path)
+
+        return force_obj
+
+    def plot_waterfall(
+        self,
+        X_row: pd.DataFrame,
+        save_path: Optional[str] = None,
+        show: bool = False,
+    ):
+        """
+        Create SHAP waterfall plot for a single prediction.
+
+        Args:
+            X_row: Single row DataFrame
+            save_path: Optional output image path (png)
+            show: Whether to show plot immediately
+
+        Returns:
+            Matplotlib figure if save_path is None, otherwise saved file path
+        """
+        result = self.explain_single(X_row)
+        shap_explanation = result["explanation_object"]
+
+        ax = shap.plots.waterfall(shap_explanation, show=show)
+        fig = ax.figure if ax is not None else plt.gcf()
+
+        if save_path:
+            out_path = Path(save_path)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            fig.savefig(out_path, dpi=200, bbox_inches="tight")
+            plt.close(fig)
+            logger.info(f"Saved SHAP waterfall plot to {out_path}")
+            return str(out_path)
+
+        return fig

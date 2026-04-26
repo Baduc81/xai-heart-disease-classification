@@ -1,8 +1,3 @@
-from xml.parsers.expat import model
-
-from fastapi import background
-import shap
-
 from backend.data import (
     load_data, prepare_model_input, feature_engineering_pipeline, 
     standardize_column_names, preprocess_pipeline, get_split_data)
@@ -177,17 +172,42 @@ def predict_and_explain_entry(model = "xgboost", user_input = None):
     print("\n\nLIME explanation:")
     print(json.dumps(lime_result, indent=2, ensure_ascii=False, default=str))
 
-    # LLM explanation
-    llm_result = LLM_explainer.explain_prediction(
-        raw_input=normalized_input,
-        prediction_label="Disease" if prediction[0] == 1 else "No Disease",
-        prediction_prob=prediction_proba[0][1],
-        shap_contributions=shap_top,
-        lime_contributions=lime_top,
-        top_n=shap_top.__len__(),  # include all features
+    print(shap_result['explanation_object'])
+
+    # Save local explainability outputs for one user prediction
+    output_dir = Path(__file__).parent / "backend" / "outputs" / "explanations"
+    shap_force_path = SHAPE_xplainer.plot_force(
+        model_input,
+        save_path=str(output_dir / "shap_user_prediction_force.html"),
     )
-    print("\n\nLLM explanation:")
-    print(llm_result)
+    shap_waterfall_path = SHAPE_xplainer.plot_waterfall(
+        model_input,
+        save_path=str(output_dir / "shap_user_prediction_waterfall.png"),
+        show=False,
+    )
+    lime_html_path = LIME_explainer.plot_html(
+        model_input,
+        model.predict_proba,
+        num_features=model_input.shape[1],
+        save_path=str(output_dir / "lime_user_prediction.html"),
+    )
+
+    print("\n\nSaved explanation plots:")
+    print(f"- SHAP force plot (HTML): {shap_force_path}")
+    print(f"- SHAP waterfall (PNG): {shap_waterfall_path}")
+    print(f"- LIME explanation (HTML): {lime_html_path}")
+
+    # LLM explanation
+    # llm_result = LLM_explainer.explain_prediction(
+    #     raw_input=normalized_input,
+    #     prediction_label="Disease" if prediction[0] == 1 else "No Disease",
+    #     prediction_prob=prediction_proba[0][1],
+    #     shap_contributions=shap_top,
+    #     lime_contributions=lime_top,
+    #     top_n=shap_top.__len__(),  # include all features
+    # )
+    # print("\n\nLLM explanation:")
+    # print(llm_result)
 
 if __name__ == "__main__":
     predict_and_explain_entry()
