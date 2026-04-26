@@ -33,7 +33,9 @@ def encode_features(
     print(f"Encoding features: {categorical_cols}")
     print('*' * 50)
     df_encoded = pd.get_dummies(df, columns=categorical_cols, drop_first=drop_first)
-    
+
+    df_encoded[df_encoded.select_dtypes(include='bool').columns] = df_encoded.select_dtypes(include='bool').astype(int)
+
     logger.info(f"Applied one-hot encoding to {len(categorical_cols)} categorical columns")
     logger.debug(f"Encoded columns: {list(df_encoded.columns)}")
     

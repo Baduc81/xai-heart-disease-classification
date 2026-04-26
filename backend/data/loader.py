@@ -60,6 +60,7 @@ def standardize_column_names(df: pd.DataFrame) -> pd.DataFrame:
         'cardio_disease': 'target'
     }
     df = df.rename(columns=rename_map)
+    df['gender'] = df['gender'].map({1: 0, 2: 1})
     
     logger.info("Standardized column names")
     return df

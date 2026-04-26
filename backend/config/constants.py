@@ -11,13 +11,10 @@ RAW_NUMERIC_COLS = [
     "diastolic"
 ]
 
+# Gender, smoking, alcohol, physical activity are binary but stored as numeric (0/1) so we do not need to one-hot encode them
 MODEL_CATEGORICAL_COLS = [
-    "gender", 
     "cholesterol", 
-    "glucose",
-    "smoke",
-    "alcohol",
-    "physical_activity"
+    "glucose"
 ]
 
 # Model feature names (after one-hot encoding)
@@ -28,14 +25,14 @@ MODEL_FEATURE_NAMES = [
     "systolic",
     "diastolic",
     "bmi",
-    "gender_2",
+    "gender",
     "cholesterol_2",
     "cholesterol_3",
     "glucose_2",
     "glucose_3",
-    "smoke_1",
-    "alcohol_1",
-    "physical_activity_1",
+    "smoke",
+    "alcohol",
+    "physical_activity",
 ]
 
 MODEL_FEATURE_NUMERIC_COLS = [
@@ -48,26 +45,35 @@ MODEL_FEATURE_NUMERIC_COLS = [
 ]
 
 MODEL_FEATURE_BOOLEAN_COLS = [
-    "gender_2",
+    "gender",
     "cholesterol_2",
     "cholesterol_3",
     "glucose_2",
     "glucose_3",
-    "smoke_1",
-    "alcohol_1",
-    "physical_activity_1",
+    "smoke",
+    "alcohol",
+    "physical_activity",
 ]
 
 # Feature meanings (for explainability)
 OHE_FEATURE_MEANINGS = {
-    "gender_2": "Giới tính nam (1 = nam, 0 = nữ)",
-    "cholesterol_2": "Cholesterol mức trên bình thường (so với mốc normal)",
-    "cholesterol_3": "Cholesterol mức rất cao (so với mốc normal)",
-    "glucose_2": "Glucose mức trên bình thường (so với mốc normal)",
-    "glucose_3": "Glucose mức rất cao (so với mốc normal)",
-    "smoke_1": "Hút thuốc (1 = có, 0 = không)",
-    "alcohol_1": "Uống rượu (1 = có, 0 = không)",
-    "physical_activity_1": "Hoạt động thể chất (1 = có, 0 = không)"
+    "age":               "Tuổi (năm)",
+    "height":            "Chiều cao (cm)",
+    "weight":            "Cân nặng (kg)",
+    "bmi":               "Chỉ số khối cơ thể (kg/m²)",
+    "systolic":          "Huyết áp tâm thu (mmHg)",
+    "diastolic":         "Huyết áp tâm trương (mmHg)",
+    "gender":            "Giới tính (0=nữ, 1=nam)",
+    "smoke":             "Hút thuốc (0=không, 1=có)",
+    "alcohol":           "Uống rượu (0=không, 1=có)",
+    "physical_activity": "Hoạt động thể chất (0=không, 1=có)",
+
+    # Cholesterol và glucose được mã hóa từ thang 3 mức (1=bình thường, 2=trên BT, 3=rất cao)
+    # Mức 1 (bình thường) = cả _2 và _3 đều bằng 0 (baseline, không có cột riêng)
+    "cholesterol_2":     "Cholesterol trên bình thường (0=không, 1=có) — so với baseline bình thường",
+    "cholesterol_3":     "Cholesterol rất cao (0=không, 1=có) — so với baseline bình thường",
+    "glucose_2":         "Glucose trên bình thường (0=không, 1=có) — so với baseline bình thường",
+    "glucose_3":         "Glucose rất cao (0=không, 1=có) — so với baseline bình thường",
 }
 
 # ----------------------------------------------------------------------------
