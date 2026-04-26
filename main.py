@@ -92,7 +92,7 @@ def train_model():
     logger.info("\n✅ Training completed!")
     return trainer, df, X_train, X_test
 
-def predict_and_explain_entry(model = "xgboost", user_input = None, audience: str = "doctor"):
+def predict_and_explain_entry(model = "xgboost", user_input = None, audience: str = "doctor"): # or audience: str = "patient"
     """Predict on single entry and generate audience-specific explanation."""
 
     # Load model
@@ -244,5 +244,8 @@ def predict_and_explain_entry(model = "xgboost", user_input = None, audience: st
     print(llm_result)
 
 if __name__ == "__main__":
-    # train_model()
+    # 1. Train the model, run only once because it will save the trained model and processed training data for later use in prediction and explanation.
+    train_model()
+
+    # 2. Predict on single entry and generate explanations for doctor and patient audiences.
     predict_and_explain_entry()
