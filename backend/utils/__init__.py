@@ -7,7 +7,8 @@ from .validators import (
 )
 
 from .formatters import (
-    format_shap_contributions
+    format_shap_contributions,
+    format_ice_payload_for_llm,
 )
 
 __all__ = [
@@ -18,5 +19,6 @@ __all__ = [
     "normalize_user_input",
 
     # formatters
-    "format_shap_contributions"
+    "format_shap_contributions",
+    "format_ice_payload_for_llm",
 ]

@@ -118,6 +118,34 @@ LIME_NUM_SAMPLES = 5000
 # Counterfactual
 CF_NUM_VALUES = 10
 
+# ICE
+# Numeric ICE uses a local adaptive range around current value:
+# delta = max(current * pct, min_step, std_scale * train_std)
+# then clipped to train quantile bounds and valid minimum.
+ICE_NUM_POINTS_DEFAULT = 10
+ICE_TRAIN_LOWER_QUANTILE = 0.01
+ICE_TRAIN_UPPER_QUANTILE = 0.99
+
+ICE_LOCAL_PCT_BY_FEATURE = {
+    "age": 0.10,
+    "bmi": 0.08,
+}
+
+ICE_MIN_STEP_BY_FEATURE = {
+    "age": 2.0,
+    "bmi": 1.0,
+}
+
+ICE_STD_SCALE_BY_FEATURE = {
+    "age": 0.50,
+    "bmi": 0.50,
+}
+
+ICE_NUMERIC_VALID_MIN = {
+    "age": 0.0,
+    "bmi": 0.001,
+}
+
 # LLM (Gemini/Vertex AI)
 LLM_MODEL = "gemini-2.5-flash"
 LLM_PROJECT_ID = "composed-night-492004-i9"

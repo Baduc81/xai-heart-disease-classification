@@ -3,13 +3,13 @@ from backend.data import (
     standardize_column_names, preprocess_pipeline, get_split_data)
 
 from backend.explainers.shap_explainer import SHAPExplainer
-from backend.utils import get_logger, format_shap_contributions
-from backend.config import MODEL_FEATURE_NAMES
+from backend.utils import get_logger, format_shap_contributions, format_ice_payload_for_llm
+from backend.config import MODEL_FEATURE_NAMES, ICE_FEATURES
 from backend.models import ModelTrainer, Evaluator
 from pathlib import Path
 import joblib
 from backend.utils import normalize_user_input
-from backend.explainers import SHAPExplainer, LIMEExplainer, LLMExplainer
+from backend.explainers import SHAPExplainer, LIMEExplainer, LLMExplainer, ICEExplainer
 logger = get_logger(__name__)
 
 def train_model():
@@ -154,6 +154,7 @@ def predict_and_explain_entry(model = "xgboost", user_input = None):
     SHAPE_xplainer = SHAPExplainer(model, X_train=train_data)
     LIME_explainer = LIMEExplainer(X_train=train_data, feature_names=list(train_data.columns))
     LLM_explainer = LLMExplainer()
+    ICE_explainer = ICEExplainer(model)
 
     shap_result = SHAPE_xplainer.explain_single(model_input)
     shap_top = format_shap_contributions(shap_result['contributions'], top_n=None)
@@ -192,22 +193,50 @@ def predict_and_explain_entry(model = "xgboost", user_input = None):
         save_path=str(output_dir / "lime_user_prediction.html"),
     )
 
+    # ICE: compute and plot for each configured feature
+    ice_results = ICE_explainer.explain_features(
+        model_input_row=model_input,
+        feature_names=ICE_FEATURES,
+        train_data=train_data,
+        num_points=10,
+    )
+
+    ice_plot_paths = {}
+    for feat in ICE_FEATURES:
+        feat_path = output_dir / f"ice_{feat}.png"
+        ice_plot_paths[feat] = ICE_explainer.plot_feature(
+            ice_results[feat],
+            save_path=str(feat_path),
+            title=f"ICE - {feat}",
+        )
+
+    # Currently we only need total feature summaries for LLM explanation
+    # Later we can expand to include `top_risk_increase_features` and `top_risk_decrease_features` if needed
+    ice_payload = format_ice_payload_for_llm(ice_results, top_n=3)['feature_summaries']
+
     print("\n\nSaved explanation plots:")
     print(f"- SHAP force plot (HTML): {shap_force_path}")
     print(f"- SHAP waterfall (PNG): {shap_waterfall_path}")
     print(f"- LIME explanation (HTML): {lime_html_path}")
+    print("- ICE plots:")
+    for feat, path in ice_plot_paths.items():
+        print(f"  - {feat}: {path}")
 
-    # LLM explanation
-    # llm_result = LLM_explainer.explain_prediction(
-    #     raw_input=normalized_input,
-    #     prediction_label="Disease" if prediction[0] == 1 else "No Disease",
-    #     prediction_prob=prediction_proba[0][1],
-    #     shap_contributions=shap_top,
-    #     lime_contributions=lime_top,
-    #     top_n=shap_top.__len__(),  # include all features
-    # )
-    # print("\n\nLLM explanation:")
-    # print(llm_result)
+    print("\n\nICE payload for LLM (preview):")
+    print(json.dumps(ice_payload, indent=2, ensure_ascii=False, default=str))
+
+    # LLM explanation with SHAP/LIME + ICE payload
+    llm_result = LLM_explainer.explain_prediction(
+        raw_input=normalized_input,
+        prediction_label="Disease" if prediction[0] == 1 else "No Disease",
+        prediction_prob=prediction_proba[0][1],
+        shap_contributions=shap_top,
+        lime_contributions=lime_top,
+        ice_payload=ice_payload,
+        top_n=shap_top.__len__(),  # include all features
+    )
+    print("\n\nLLM explanation:")
+    print(llm_result)
 
 if __name__ == "__main__":
     predict_and_explain_entry()

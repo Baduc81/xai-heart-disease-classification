@@ -66,6 +66,7 @@ class LLMExplainer:
         prediction_prob: float,
         shap_contributions: List[Tuple[str, float]],
         lime_contributions: List[Tuple[str, float]],
+        ice_payload: Optional[Dict[str, Any]] = None,
         top_n: int = 5,
     ) -> str:
         """
@@ -77,6 +78,7 @@ class LLMExplainer:
             prediction_prob: Prediction probability
             shap_contributions: List of (feature, value) from SHAP
             lime_contributions: List of (feature, value) from LIME
+            ice_payload: Structured ICE data for trend-based recommendation
             top_n: Number of top features to include
         
         Returns:
@@ -92,6 +94,7 @@ class LLMExplainer:
 
         shap_text = "\n".join([f"- {k}: {v:.4f}" for k, v in shap_top])
         lime_text = "\n".join([f"- {k}: {v}" for k, v in lime_top])
+        ice_text = json.dumps(ice_payload, ensure_ascii=False, indent=2) if ice_payload else "N/A"
         ohe_text = "\n".join([f"- {k}: {v}" for k, v in OHE_FEATURE_MEANINGS.items()])
         
         patient_data = raw_input.iloc[0].to_dict() if isinstance(raw_input, pd.DataFrame) else raw_input
@@ -116,6 +119,9 @@ class LLMExplainer:
 
         Top LIME contributions (local explanation):
         {lime_text if lime_text else "N/A"}
+
+        == ICE FEATURE SENSITIVITY (Individual Conditional Expectation) ==
+        {ice_text}
 
         == HƯỚNG DẪN VIẾT ==
 
@@ -153,7 +159,7 @@ class LLMExplainer:
         """.strip()
         
         try:
-            # return prompt
+            return prompt
             response = self.client.models.generate_content(
                 model=self.model_name,
                 contents=prompt,
