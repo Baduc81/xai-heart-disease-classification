@@ -28,10 +28,9 @@ MODEL_CATEGORICAL_COLS = [
 ]
 
 # Model feature names (after one-hot encoding)
+# Do not need weight and height because we will use BMI instead, and they are not used by the model directly.
 MODEL_FEATURE_NAMES = [
     "age",
-    "height",
-    "weight",
     "systolic",
     "diastolic",
     "bmi",
@@ -47,8 +46,6 @@ MODEL_FEATURE_NAMES = [
 
 MODEL_FEATURE_NUMERIC_COLS = [
     "age",
-    "height",
-    "weight",
     "systolic",
     "diastolic",
     "bmi",
@@ -67,23 +64,49 @@ MODEL_FEATURE_BOOLEAN_COLS = [
 
 # Feature meanings (for explainability)
 OHE_FEATURE_MEANINGS = {
-    "age":               "Tuổi (năm)",
-    "height":            "Chiều cao (cm)",
-    "weight":            "Cân nặng (kg)",
-    "bmi":               "Chỉ số khối cơ thể (kg/m²)",
-    "systolic":          "Huyết áp tâm thu (mmHg)",
-    "diastolic":         "Huyết áp tâm trương (mmHg)",
-    "gender":            "Giới tính (0=nữ, 1=nam)",
-    "smoke":             "Hút thuốc (0=không, 1=có)",
-    "alcohol":           "Uống rượu (0=không, 1=có)",
-    "physical_activity": "Hoạt động thể chất (0=không, 1=có)",
+    # Numeric features
+    "age":               "Age (years)",
+    "height":            "Height (cm)",
+    "weight":            "Weight (kg)",
+    "bmi":               "Body Mass Index (kg/m²)",
+    "systolic":          "Systolic blood pressure (mmHg)",
+    "diastolic":         "Diastolic blood pressure (mmHg)",
 
-    # Cholesterol và glucose được mã hóa từ thang 3 mức (1=bình thường, 2=trên BT, 3=rất cao)
-    # Mức 1 (bình thường) = cả _2 và _3 đều bằng 0 (baseline, không có cột riêng)
-    "cholesterol_2":     "Cholesterol trên bình thường (0=không, 1=có) — so với baseline bình thường",
-    "cholesterol_3":     "Cholesterol rất cao (0=không, 1=có) — so với baseline bình thường",
-    "glucose_2":         "Glucose trên bình thường (0=không, 1=có) — so với baseline bình thường",
-    "glucose_3":         "Glucose rất cao (0=không, 1=có) — so với baseline bình thường",
+    # Binary features
+    "gender":            "Gender (0=female, 1=male)",
+    "smoke":             "Smoking (0=no, 1=yes)",
+    "alcohol":           "Alcohol intake (0=no, 1=yes)",
+    "physical_activity": "Physical activity (0=no, 1=yes)",
+
+    # Cholesterol and glucose are one-hot encoded from a 3-level ordinal scale:
+    #   Level 1 (normal)       = both _2 and _3 are 0 (baseline, no separate column)
+    #   Level 2 (above normal) = _2=1, _3=0
+    #   Level 3 (well above)   = _2=0, _3=1
+    "cholesterol_2":     "Cholesterol above normal (0=no, 1=yes) — relative to normal baseline",
+    "cholesterol_3":     "Cholesterol well above normal (0=no, 1=yes) — relative to normal baseline",
+    "glucose_2":         "Glucose above normal (0=no, 1=yes) — relative to normal baseline",
+    "glucose_3":         "Glucose well above normal (0=no, 1=yes) — relative to normal baseline",
+}
+
+# Known direction from domain knowledge for patient-safe filtering.
+# True  -> higher value is more protective
+# False -> lower value is more protective
+# None  -> do not apply direction filtering
+KNOWN_PROTECTIVE_DIRECTION = {
+    "systolic": False,
+    "diastolic": False,
+    "bmi": False,
+    "age": None,
+    "cholesterol_2": False,
+    "cholesterol_3": False,
+    "glucose_2": False,
+    "glucose_3": False,
+    "smoke": False,
+    "alcohol": False,
+    "physical_activity": True,
+    "gender": None,
+    "height": None,
+    "weight": None,
 }
 
 # ----------------------------------------------------------------------------
