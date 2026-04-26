@@ -35,6 +35,7 @@ def train_model():
     logger.info("\n\n4. Preparing model input...")
     df_prepared = prepare_model_input(df, expected_columns=MODEL_FEATURE_NAMES + ['target'])
     logger.info(f"Prepared model input with {df_prepared.shape[1]} features")
+    logger.info(f"Features: {list(df_prepared.columns)}")
 
     # Split data
     logger.info("\n\n5. Splitting data...")
@@ -45,6 +46,8 @@ def train_model():
     print(X_train.head())
 
     save_dir = Path(__file__).parent / "backend" / "models" / "checkpoints"
+    save_dir.mkdir(parents=True, exist_ok=True)
+
     joblib.dump(X_train, save_dir / "train_data.pkl")
 
     # Train models
@@ -89,8 +92,8 @@ def train_model():
     logger.info("\n✅ Training completed!")
     return trainer, df, X_train, X_test
 
-def predict_and_explain_entry(model = "xgboost", user_input = None):
-    """Predict on single entry."""
+def predict_and_explain_entry(model = "xgboost", user_input = None, audience: str = "doctor"):
+    """Predict on single entry and generate audience-specific explanation."""
 
     # Load model
     logger.info("\n\n1. Loading model...")
@@ -198,7 +201,7 @@ def predict_and_explain_entry(model = "xgboost", user_input = None):
         model_input_row=model_input,
         feature_names=ICE_FEATURES,
         train_data=train_data,
-        num_points=10,
+        num_points=5,
     )
 
     ice_plot_paths = {}
@@ -228,16 +231,18 @@ def predict_and_explain_entry(model = "xgboost", user_input = None):
     # LLM explanation with SHAP/LIME + ICE payload
     llm_result = LLM_explainer.explain_prediction(
         raw_input=normalized_input,
+        model_feature_values=model_input.iloc[0].to_dict(),
         prediction_label="Disease" if prediction[0] == 1 else "No Disease",
         prediction_prob=prediction_proba[0][1],
         shap_contributions=shap_top,
         lime_contributions=lime_top,
         ice_payload=ice_payload,
+        audience=audience,
         top_n=shap_top.__len__(),  # include all features
     )
     print("\n\nLLM explanation:")
     print(llm_result)
 
 if __name__ == "__main__":
-    predict_and_explain_entry()
     # train_model()
+    predict_and_explain_entry()

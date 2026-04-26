@@ -1,7 +1,6 @@
 data/*
 __pycache__/
 backend/models/checkpoints/*
-backend/utils/formatters.py
 backend/utils/kocogi.py
 service_account_key.json
-backend/outputs/explanations
+backend/outputs/*
