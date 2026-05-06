@@ -10,10 +10,11 @@ def map_gender(value: Union[str, int]) -> int:
     Map gender value to standardized integer.
     
     Args:
-        value: Gender value as string ('male', 'nam', 'female', 'nữ') or int (1, 2)
+        value: Gender value as string ('male', 'nam', 'female', 'nữ')
+            or numeric legacy coding (0, 1, 2)
     
     Returns:
-        int: 2 for male, 1 for female
+        int: Model encoding (0=female, 1=male)
         
     Raises:
         ValueError: If value cannot be mapped
@@ -21,12 +22,24 @@ def map_gender(value: Union[str, int]) -> int:
     if isinstance(value, str):
         v = value.strip().lower()
         if v in {"male", "m", "nam", "man"}:
-            return 2
-        if v in {"female", "f", "nu", "nữ", "woman"}:
             return 1
-    if value in {1, 2} or value in {"1", "2"}:
-        return int(value)
-    raise ValueError("gender phải là 1/2 hoặc male/female")
+        if v in {"female", "f", "nu", "nữ", "woman"}:
+            return 0
+
+        # Accept explicit 0/1 strings
+        if v in {"0", "1"}:
+            return int(v)
+
+    # Numeric mapping (legacy dataset coding):
+    # 0=female, 1=female (legacy), 2=male
+    if value in {0, "0"}:
+        return 0
+    if value in {1, "1"}:
+        return 0
+    if value in {2, "2"}:
+        return 1
+
+    raise ValueError("gender phải là 0/1, 1/2 hoặc male/female")
 
 
 def map_three_level(value: Union[str, int], field_name: str = "field") -> int:

@@ -24,3 +24,9 @@ seaborn>=0.11.0
 
 # Development
 pytest>=6.2.0
+
+# API + Frontend
+fastapi>=0.115.0
+uvicorn>=0.30.0
+streamlit>=1.35.0
+requests>=2.31.0
