@@ -5,3 +5,4 @@ backend/utils/kocogi.py
 service_account_key.json
 backend/outputs/*
 backend/data/raw_data/*
+.env
