@@ -69,8 +69,7 @@ Nhằm giải thích prediction cho từng user
     - Prediction của user thay đổi như thế nào
 
 **ALE (Global-level)**
-- Phân tích:
-    - Ảnh hưởng trung bình của feature lên prediction
+- Chưa triển khai trong phiên bản hiện tại (future work)
 
 ### 3.5 LLM Integration (Explainability to Natural Language)
 Sử dụng LLM (Gemini / Vertex AI):
@@ -105,7 +104,7 @@ Layout:
 
 ### 4.4 Feature Effect Visualization
 - ICE Plot (Cá nhân)
-- ALE Plot (Toàn bộ dữ liệu)
+- ALE Plot (Toàn bộ dữ liệu) — future work
 
 ### 4.5 LLM Explanation Tabs
 - Tab 1 — Patient View
