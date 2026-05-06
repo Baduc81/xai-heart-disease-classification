@@ -9,7 +9,8 @@ from google import genai
 from google.genai import types
 from backend.config import (
     LLM_MODEL, LLM_PROJECT_ID, LLM_LOCATION, LLM_THINKING_BUDGET,
-    OHE_FEATURE_MEANINGS, GOOGLE_APPLICATION_CREDENTIALS, KNOWN_PROTECTIVE_DIRECTION
+    OHE_FEATURE_MEANINGS, GOOGLE_APPLICATION_CREDENTIALS, KNOWN_PROTECTIVE_DIRECTION,
+    GEMINI_API_KEY
 )
 from backend.utils import get_logger
 
@@ -25,37 +26,47 @@ class LLMExplainer:
         project_id: str = None,
         location: str = None,
         credentials_path: str = None,
+        api_key: str = None,
     ):
         """
-        Initialize LLM explainer with Vertex AI credentials.
+        Initialize LLM explainer with Gemini API.
         
         Args:
             model_name: Model name (default: from config)
             project_id: GCP project ID (default: from config)
             location: GCP location (default: from config)
             credentials_path: Path to service account key (default: from config)
+            api_key: Gemini API key (default: from config env var)
         """
-        # Set credentials
-        if credentials_path is None:
-            credentials_path = GOOGLE_APPLICATION_CREDENTIALS
-        
-        if os.path.exists(credentials_path):
-            os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = credentials_path
-            logger.info(f"Set credentials: {credentials_path}")
-        else:
-            logger.error(f"Credentials file not found: {credentials_path}")
-        # Initialize client
         self.model_name = model_name or LLM_MODEL
         self.project_id = project_id or LLM_PROJECT_ID
         self.location = location or LLM_LOCATION
         
+        # Use API key if provided, otherwise fall back to service account
+        api_key = api_key or GEMINI_API_KEY
+
         try:
-            self.client = genai.Client(
-                vertexai=True,
-                project=self.project_id,
-                location=self.location,
-            )
-            logger.info(f"Initialized LLM Explainer (model={self.model_name})")
+            if api_key:
+                # Use API key authentication (simpler, for public API)
+                self.client = genai.Client(api_key=api_key)
+                logger.info("Initialized LLM Explainer with API key (model={})".format(self.model_name))
+            else:
+                # Fall back to service account authentication (Vertex AI)
+                if credentials_path is None:
+                    credentials_path = GOOGLE_APPLICATION_CREDENTIALS
+                
+                if os.path.exists(credentials_path):
+                    os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = credentials_path
+                    logger.info(f"Set credentials: {credentials_path}")
+                else:
+                    logger.warning(f"Credentials file not found: {credentials_path}")
+                
+                self.client = genai.Client(
+                    vertexai=True,
+                    project=self.project_id,
+                    location=self.location,
+                )
+                logger.info(f"Initialized LLM Explainer with Vertex AI (model={self.model_name})")
         except Exception as e:
             logger.error(f"Failed to initialize LLM client: {e}")
             self.client = None
